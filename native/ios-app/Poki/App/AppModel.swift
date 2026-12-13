@@ -260,6 +260,25 @@ final class AppModel {
     private let launcher: RunnerLauncher
     private let pairer: DevicePairing
     private let pairingKeepAlive = KeepAlive()
+    #if HAND_ONLY
+    /// HandRunner's setup hold: silent audio from the first foreground moment, so leaving for
+    /// Settings (developer mode, automation, location), Files (a pairing file) or the proxy app
+    /// during first setup does not get the process terminated before any session can begin.
+    /// Upstream only holds the keeper once a session begins or pairing advertises; a hand that
+    /// is not paired yet has neither, and iOS ends it in the background. Released only when the
+    /// owner stops the session by hand; opening the app again holds it again.
+    private let handKeepAlive = KeepAlive()
+    private var handHoldReleased = false
+
+    /// Whether the setup hold's silent audio is playing (shown on the HandRunner home page).
+    var handHoldOn: Bool { handKeepAlive.isOn }
+
+    private func holdHandAlive() {
+        guard !handHoldReleased, !handKeepAlive.isOn else { return }
+        do { try handKeepAlive.start(); log.add("background", "HandRunner: setup keep-alive on (silent audio)") }
+        catch { log.add("background", "HandRunner: setup keep-alive did not start (\(error.localizedDescription)); iOS may end HandRunner in the background") }
+    }
+    #endif
     private let activity: ActivityController
     private var activitySplitViewSession: String?
 
@@ -1054,6 +1073,11 @@ final class AppModel {
     func becameActive() {
         let reopened = !inFront
         inFront = true
+        #if HAND_ONLY
+        // Started in the foreground, where iOS lets the silent audio begin; it then holds
+        // HandRunner through setup steps that leave the app. See `handKeepAlive`.
+        holdHandAlive()
+        #endif
         // Remember a return during cleanup, even if the capture owner finishes after the return.
         if reopened {
             reopenedDuringTaskCleanup = endingTasks > 0 || returningCaptureSession != nil
@@ -1349,6 +1373,10 @@ final class AppModel {
 
     func startSession(reconnectLocal: Bool = true) {
         guard !passcodeConfirmationPending, !sessionOn, !sessionStarting else { return }
+        #if HAND_ONLY
+        handHoldReleased = false
+        holdHandAlive()
+        #endif
         diskImage.refreshAvailability()
         // Turning on is the owner asking for automation again, after a cancelled passcode screen too.
         InProcessWDA.gate.withLock { $0.declined = false }
@@ -1573,6 +1601,12 @@ final class AppModel {
     }
 
     func stopSession() {
+        #if HAND_ONLY
+        // The owner stopping by hand also releases the setup hold for this launch, so HandRunner
+        // can be suspended and ended like any app until it is opened or turned on again.
+        handHoldReleased = true
+        handKeepAlive.stop()
+        #endif
         invalidateAutomation()
         let awaitingAuthorization = passcodeConfirmationPending || inProcessPasscode || runner.code == "passcode"
         cancelPasscodeHeadsUp()

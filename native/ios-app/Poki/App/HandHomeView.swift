@@ -20,6 +20,7 @@ struct HandHomeView: View {
                     LabeledContent("自动化会话", value: model.sessionOn ? "运行中" : (model.sessionStarting ? "启动中" : "已停止"))
                     LabeledContent("中继", value: model.relayStatus.text)
                     LabeledContent("当前活动", value: model.activityText)
+                    LabeledContent("后台保活", value: model.handHoldOn ? "运行中" : "未运行")
                     if let problem = model.problem {
                         Text(problem).foregroundStyle(.red)
                     }
@@ -27,6 +28,9 @@ struct HandHomeView: View {
                         Button("停止会话", role: .destructive) { model.stopSession() }
                     } else {
                         Button("启动会话") { model.startSession() }
+                        if model.handHoldOn {
+                            Button("停止保活", role: .destructive) { model.stopSession() }
+                        }
                     }
                 }
                 Section("配置") {

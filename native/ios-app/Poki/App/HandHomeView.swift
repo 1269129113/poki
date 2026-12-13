@@ -5,6 +5,7 @@ import SwiftUI
 /// agent (Fish Pocket, Muse, ...) drives this phone over MCP. This page only shows whether the
 /// hand is on, turns the automation session on or off, and leads to setup, the MCP address and
 /// approvals. Approval rules stay exactly as upstream PokiCore defines them.
+/// (Prototype build trigger after enabling Actions on the fork.)
 struct HandHomeView: View {
     @Environment(AppModel.self) private var model
     var openSetup: () -> Void

@@ -273,6 +273,16 @@ struct RootView: View {
     }
 
     @ViewBuilder private var mainNavigation: some View {
+        #if HAND_ONLY
+        // HandRunner: no chat, no voice. The hand's status page is the whole home screen;
+        // setup, relay, MCP address and approvals open in the existing details pages.
+        HandHomeView(
+            openSetup: { openDetails([DetailsRoute.connection]) },
+            openAgents: { openDetails([DetailsRoute.agents]) },
+            openApprovals: { openDetails([DetailsRoute.approvals]) },
+            openConnection: { openDetails([DetailsRoute.connection]) }
+        )
+        #else
         if let sidebarWidth {
             // Two plain stacks side by side, not a NavigationSplitView: its sidebar is a floating panel
             // on iOS 26, set in from the top edge. The left stack is the iPhone's drawer as it is.
@@ -293,6 +303,7 @@ struct RootView: View {
             }
             .threadsDrawer(isOpen: $threadsOpen, enabled: home.isEmpty) { sessions }
         }
+        #endif
     }
 
     /// The navigation and Poki's profile, apart from `body`: together with its alerts and handlers the one

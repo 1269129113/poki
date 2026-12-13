@@ -623,6 +623,15 @@ final class AppModel {
             wantsOn = true
             log.add("session", "installed by Poki Setup: Poki turns on by itself")
         }
+        #if HAND_ONLY
+        // HandRunner exists only to be driven from outside: default to on, so once pairing and the
+        // disk image are in place the session starts by itself on launch and on return to front.
+        // The owner can still turn it off; that choice is kept.
+        if resolvedStorage.defaults.object(forKey: "wantsOn") == nil {
+            wantsOn = true
+            log.add("session", "HandRunner: session defaults to on")
+        }
+        #endif
         // The installer on the Mac reads the hello and may leave a sealed model key while Poki is in front.
         handoffTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             Task { @MainActor in

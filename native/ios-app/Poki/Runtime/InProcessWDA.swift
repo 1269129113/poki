@@ -10,7 +10,12 @@ enum AutomationPath: String, CaseIterable, Identifiable {
     case runner
     case inProcess = "in-process"
     var id: String { rawValue }
+    #if HAND_ONLY
+    // HandRunner ships only the in-process session; there is no runner package to switch to.
+    static let current: AutomationPath = .inProcess
+    #else
     static let current: AutomationPath = UserDefaults.standard.string(forKey: "automationPath").flatMap(AutomationPath.init(rawValue:)) ?? .inProcess
+    #endif
 }
 
 /// Poki's own automation session as AppModel drives it: `PKInProcess`, or a fake in tests.

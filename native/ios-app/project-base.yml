@@ -1,7 +1,7 @@
 # Shared app and widget configuration for the local-VPN and external-connection builds.
 name: Poki
 options:
-  bundleIdPrefix: nz.zheha.poki
+  bundleIdPrefix: com.handrunner
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
@@ -28,9 +28,9 @@ packages:
     from: 1.3.0
 settings:
   base:
-    POKI_BUNDLE_ID: nz.zheha.poki
-    POKI_APP_GROUP: group.nz.zheha.poki
-    POKI_DISPLAY_NAME: Poki
+    POKI_BUNDLE_ID: com.handrunner.app
+    POKI_APP_GROUP: group.com.handrunner.app
+    POKI_DISPLAY_NAME: HandRunner
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
@@ -163,7 +163,7 @@ targets:
         # the iOS 27.3 SDK knows. The IPA build (.github/actions/build-ipa) turns it on; any other
         # build leaves it off and still builds.
         POKI_SIRI_TOOLS_FLAG: ""
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) POKI_APP $(POKI_SIRI_TOOLS_FLAG)
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) POKI_APP HAND_ONLY $(POKI_SIRI_TOOLS_FLAG)
         # PokiLauncher: the Rust static library from native/launcher, built for aarch64-apple-ios
         # before this project (see .github/workflows/ios-app.yml).
         SWIFT_OBJC_BRIDGING_HEADER: Poki/Runtime/Poki-Bridging-Header.h
@@ -214,7 +214,7 @@ targets:
     info:
       path: PokiWidgets/Info.plist
       properties:
-        CFBundleDisplayName: Poki
+        CFBundleDisplayName: HandRunner
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         PokiAppGroup: $(POKI_APP_GROUP)

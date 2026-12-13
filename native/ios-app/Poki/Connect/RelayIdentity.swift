@@ -159,7 +159,12 @@ extension AppLocalization {
 }
 
 enum Keychain {
+    #if HAND_ONLY
+    // HandRunner keeps its own relay identity, separate from Poki's.
+    static let defaultServiceName = "com.handrunner.app"
+    #else
     static let defaultServiceName = "nz.zheha.poki"
+    #endif
     static let defaultService = defaultServiceName
 
     static func read(_ account: String, storage: PokiStorage) throws -> Data? {
